@@ -28,25 +28,40 @@ run_update_query('INSERT INTO books VALUES (?, ?, ?, ?)', (2, 'Animal Farm', 1, 
 run_update_query('INSERT INTO books VALUES (?, ?, ?, ?)', (3, 'One Hundred Years of Solitude', 2, 1967))
 run_update_query('INSERT INTO books VALUES (?, ?, ?, ?)', (4, 'Norwegian Wood', 3, 1987))
 
+
 # Run SELECT * FROM books and print each book's title using row["title"].
-print(run_query_select('SELECT title FROM books WHERE title IS NOT NULL'))
+# wrong!!- print(run_query_select('SELECT title FROM books WHERE title IS NOT NULL'))
+books = run_query_select(f'SELECT * FROM books')
+for row in books:
+    print(row['title'])
 
+print()
 # Add a WHERE clause to show only books published after 1960.
-print(run_query_select('SELECT title, year FROM books WHERE title IS NOT NULL AND year > 1960'))
+# wrong!!- print(run_query_select('SELECT title, year FROM books WHERE title IS NOT NULL AND year > 1960'))
+for row in books:
+    if row['year'] > 1960:
+        print(row['title'])
 
-# Write an INNER JOIN to print: title — author name (e.g. 1984 — George Orwell).
-print(run_query_select('SELECT b.title, a.name AS author FROM books b JOIN authors a ON b.author_id = a.id'))
+print()
+# 6. Write an INNER JOIN to print: title — author name (e.g. 1984 — George Orwell).
+# wrong!!- print(run_query_select('SELECT b.title, a.name AS author FROM books b JOIN authors a ON b.author_id = a.id'))
+rows = run_query_select('SELECT b.title, a.name FROM books b JOIN authors a ON b.author_id = a.id')
+for row in rows:
+    print(f'{row['title']} - {row['name']}')
 
-# Add input() to let the user add a new book. Wrap the INSERT in try/except.
+print()
+# 7. Add input() to let the user add a new book. Wrap the INSERT in try/except.
 book = str(input('enter book title: '))
-author = str(input('enter author id number: '))
-year = str(input('enter publication year: '))
+author = int(input('enter author id number: '))
+year = int(input('enter publication year: '))
 
 try:
-    run_update_query(f"INSERT INTO books (title, author_id, year)", (book, author, year))
+    run_update_query(f"INSERT INTO books (title, author_id, year) VALUES (?, ?, ?)", (book, author, year))
 except Exception as e:
     print('failed to insert', e)
 
-# Missing primary key
+B = run_query_select(f'SELECT * FROM books')
+pprint(B)
+
 
 
